@@ -1,67 +1,21 @@
-## Last-checked: 2026-10-31
+## Last-checked: 2026-12-07
 
-# biotec-line
+# biotec-line (Redirect Shell -> research-line)
 
-biotec-line is the bioinformatics branch of the Lukas Geiger / open-bricks ecosystem. It contains local-first Python desktop software for direct-to-consumer DNA conversion, standard VCF 4.2 generation, VCF/gVCF processing, genetic variant annotation, FASTA reference validation, and research-grade variant workflows.
+biotec-line has consolidated into research-line (https://github.com/research-line) as of 2026-12-07.
+Active domain repository count in biotec-line: 0 (only https://github.com/biotec-line/.github remains as a redirect shell).
 
-Canonical organization: https://github.com/biotec-line
-Organization profile repository: https://github.com/biotec-line/.github
-Related ecosystem entry points: https://github.com/open-bricks, https://github.com/research-line, https://github.com/ellmos-ai, https://github.com/doc-bricks, https://github.com/dev-bricks, https://github.com/file-bricks, https://github.com/entertain-and-more, https://github.com/assistassets-ai, https://github.com/um-bruch, https://github.com/lukisch
-Public repository count: 3. Total repository count in the organization: 3, all public — the public directory is therefore complete and no public repository is missing from this index. Current public repositories: .github, VFDistiller, genotype-to-vcf. Private, internal, or unreleased work is intentionally excluded. GitHub metadata checked on 2026-10-31: .github last public push 2026-10-31; genotype-to-vcf last public push 2026-10-25; VFDistiller last public push 2026-10-15.
+Canonical destination organization: https://github.com/research-line
+Redirect profile repository: https://github.com/biotec-line/.github
 
-## Audience
+## Moved bioinformatics research tools (now in research-line)
 
-Researchers, bioinformaticians, and technical users who need local-first tools for genetic variant workflows, DTC DNA conversion, and offline VCF processing. Not for clinical or diagnostic use.
+- genotype-to-vcf: https://github.com/research-line/genotype-to-vcf
+  Local-first DTC DNA raw-data to VCF 4.2 converter (GRCh37/GRCh38, dbSNP/FASTA lookup, PySide6 GUI & headless CLI). Not for clinical or diagnostic use.
+- VFDistiller: https://github.com/research-line/VFDistiller
+  Local-first VCF/gVCF genetic variant annotation & filtering desktop app (gnomAD, ClinVar-oriented fields, FASTA validation, research exports). Not for clinical or diagnostic use.
 
-## Public repository directory
+## Research use boundary
 
-- .github: https://github.com/biotec-line/.github
-  Organization profile, shared community health files, issue templates, contribution guidelines, security policy, and machine-readable context for the public biotec-line GitHub start page.
-- genotype-to-vcf: https://github.com/biotec-line/genotype-to-vcf
-  Desktop and CLI app for converting DTC DNA raw data from providers such as 23andMe, MyHeritage, Family Tree DNA, TellMeGen, Genes for Good, Mapmygenome into VCF 4.2. Uses PySide6, automatic GRCh37/GRCh38 build detection, sex-aware ploidy handling, dbSNP lookup, optional FASTA references, local cache, SHA256 release verification, and privacy-focused local file handling. Supports macOS and Linux via headless CLI mode.
-- VFDistiller: https://github.com/biotec-line/VFDistiller
-  Local-first VCF/gVCF and genetic variant annotation desktop application for research use only. Supports VCF, gVCF, 23andMe raw text, FASTA validation, a11y keyboard navigation & shortcuts dialog, multi-resolution branding suite (1024x1024 master, 7-layer ICOs, PWA suite, Store tiles), Level 1 SBOM text-companion, gnomAD, MyVariant.info, Ensembl VEP, ALFA, TOPMed, ClinVar-oriented annotation fields, filtering, CSV/Excel/PDF/annotated-VCF export, dependency auditing, and cross-platform smoke tests (Windows, macOS, Linux).
-
-## Positioning
-
-- Local-first bioinformatics desktop software.
-- Genetic data and generated VCF outputs stay on the user's own machine by default.
-- Focus on DTC DNA conversion, VCF standardization, variant annotation, and research workflows.
-- Not clinical software, not an in-vitro diagnostic medical device, not CE-IVD software, and not intended for diagnosis, prognosis, therapy decisions, or clinical interpretation.
-- Built primarily in Python with PySide6, tkinter/ttkbootstrap, SQLite caches, dbSNP/FASTA integration, and documented ignored local data artifacts.
-- Cross-platform CLI support: genotype-to-vcf runs headless on macOS and Linux for pipeline use.
-
-## Search Phrases
-
-```
-biotec-line bioinformatics GitHub
-biotec-line VCF tools
-biotec-line DTC DNA to VCF
-genotype-to-vcf 23andMe MyHeritage VCF converter
-genotype-to-vcf GRCh37 GRCh38 dbSNP FASTA
-genotype-to-vcf CLI headless pipeline
-VFDistiller VCF annotation desktop app
-VFDistiller gVCF filtering GUI
-VFDistiller gnomAD FASTA variant review
-VFDistiller ClinVar oriented VCF annotation
-local-first genetic variant annotation software
-research use only VCF annotation tool
-Windows bioinformatics desktop tool
-biotec-line GitHub organization profile
-local-first VCF annotation desktop app
-DTC DNA raw data offline converter Python
-SHA256 verified genetic data release
-FTDNA raw DNA to VCF converter
-privacy-first bioinformatics desktop tools
-GRCh37 GRCh38 auto-detection Python
-bioinformatics local-first open-source
-DTC genomics local-first
-23andMe VCF converter python
-gnomAD offline variant filtering
-local FASTA reference matching
-AncestryDNA to VCF raw data converter
-offline ClinVar variant pathogenicity review
-privacy-preserving genetic variant analysis
-BCFtools alternative python desktop GUI
-offline whole exome variant filtering
-```
+- Both moved tools are strictly for bioinformatics research, teaching, and reproducible local workflows.
+- Not for clinical or diagnostic use; not medical devices or in-vitro diagnostics.
