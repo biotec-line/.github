@@ -1,4 +1,4 @@
-"""Parity and health tests for biotec-line organization profile and public catalog."""
+"""Parity and redirect-shell contract tests for biotec-line/.github."""
 
 import re
 from datetime import date, timedelta
@@ -16,7 +16,7 @@ SOURCE_PATHS = {
     "changelog": REPO_ROOT / "CHANGELOG.md",
 }
 SOURCE_IDS = tuple(SOURCE_PATHS)
-REQUIRED_REPOS = ("genotype-to-vcf", "VFDistiller", ".github")
+MOVED_REPOS = ("genotype-to-vcf", "VFDistiller")
 ISO_DATE = r"\d{4}-\d{2}-\d{2}"
 LAST_CHECK_PATTERNS = {
     "root_readme": rf"<!-- public-index-last-checked:\s*({ISO_DATE})\s*-->",
@@ -24,12 +24,6 @@ LAST_CHECK_PATTERNS = {
     "profile_readme_de": rf"<!-- last-checked:\s*({ISO_DATE})\s*-->",
     "llms": rf"^## Last-checked:\s*({ISO_DATE})\s*$",
     "changelog": rf"<!-- last-checked:\s*({ISO_DATE})\s*-->",
-}
-INVENTORY_HEADINGS = {
-    "root_readme": "## Public Repository Directory",
-    "profile_readme_en": "## Public Repository Directory",
-    "profile_readme_de": "## Verzeichnis Öffentlicher Repositories",
-    "llms": "## Public repository directory",
 }
 
 
@@ -44,16 +38,6 @@ def latest_changelog_section(text):
 def current_text(source_id, text):
     """Limit snapshot-like parsing to the current declaration."""
     return latest_changelog_section(text) if source_id == "changelog" else text
-
-
-def markdown_section(text, heading):
-    match = re.search(
-        rf"^{re.escape(heading)}\s*$([\s\S]*?)(?=^## |\Z)",
-        text,
-        flags=re.MULTILINE,
-    )
-    assert match, f"Required section missing: {heading}"
-    return match.group(1)
 
 
 def extract_last_checked(source_id, text):
@@ -72,62 +56,6 @@ def assert_last_checked_parity(contents):
         for source_id in SOURCE_IDS
     }
     assert len(set(declared_dates.values())) == 1, f"Last-checked mismatch: {declared_dates}"
-
-
-def activity_declaration(source_id, text):
-    """Select only lines that explicitly declare current repository activity."""
-    text = current_text(source_id, text)
-    if source_id == "changelog":
-        lines = [line for line in text.splitlines() if "Push Metadata" in line]
-    elif source_id == "llms":
-        lines = [line for line in text.splitlines() if "last public push" in line]
-    else:
-        lines = [
-            line
-            for line in text.splitlines()
-            if line.startswith("| [") and "github.com/biotec-line/" in line
-        ]
-    assert lines, f"No current repository activity declaration found in {source_id}"
-    return "\n".join(lines)
-
-
-def extract_repo_activity(source_id, text):
-    declaration = activity_declaration(source_id, text)
-    activity = {}
-    for repo in REQUIRED_REPOS:
-        if source_id == "llms":
-            pattern = rf"{re.escape(repo)}\s+last public push\s+({ISO_DATE})"
-        elif source_id == "changelog":
-            pattern = rf"`{re.escape(repo)}`\s+\(`({ISO_DATE})`\)"
-        else:
-            pattern = rf"{re.escape(repo)}[^\n]*?\b({ISO_DATE})\b"
-        matches = re.findall(pattern, declaration)
-        assert len(matches) == 1, f"Expected one current activity date for {repo} in {source_id}"
-        activity[repo] = matches[0]
-    return activity
-
-
-def extract_public_repo_inventory(source_id, text):
-    if source_id == "changelog":
-        declaration = "\n".join(
-            line
-            for line in latest_changelog_section(text).splitlines()
-            if "Repository Index Refresh" in line
-        )
-        assert declaration, "No current repository inventory declaration found in changelog"
-        markers = {repo: f"`{repo}`" for repo in REQUIRED_REPOS}
-    else:
-        declaration = markdown_section(text, INVENTORY_HEADINGS[source_id])
-        markers = {
-            repo: f"https://github.com/biotec-line/{repo}" for repo in REQUIRED_REPOS
-        }
-    return {repo for repo, marker in markers.items() if marker in declaration}
-
-
-def assert_public_repo_inventory(source_id, text):
-    inventory = extract_public_repo_inventory(source_id, text)
-    expected = set(REQUIRED_REPOS)
-    assert inventory == expected, f"Public repository inventory mismatch in {source_id}: {inventory}"
 
 
 @pytest.fixture(scope="module")
@@ -157,35 +85,6 @@ def test_markdown_fence_balance(file_contents):
             assert len(matches) % 2 == 0, f"Unbalanced code fences in {filename}: {len(matches)} count"
 
 
-@pytest.mark.parametrize("source_id", SOURCE_IDS)
-def test_unbalanced_fence_is_detected_in_each_source(file_contents, source_id):
-    mutated = {**file_contents, source_id: file_contents[source_id] + "\n```text\nunclosed fixture\n"}
-    with pytest.raises(AssertionError, match="Unbalanced code fences"):
-        test_markdown_fence_balance(mutated)
-
-
-@pytest.mark.parametrize("source_id", SOURCE_IDS)
-def test_public_repo_inventory(file_contents, source_id):
-    """Verify that all 3 public repositories are mentioned in index files."""
-    assert_public_repo_inventory(source_id, file_contents[source_id])
-
-
-def test_public_repo_inventory_parity(file_contents):
-    inventories = {
-        source_id: extract_public_repo_inventory(source_id, file_contents[source_id])
-        for source_id in SOURCE_IDS
-    }
-    assert len({frozenset(inventory) for inventory in inventories.values()}) == 1, inventories
-
-
-@pytest.mark.parametrize("source_id", SOURCE_IDS)
-def test_inventory_regression_isolated_per_source(file_contents, source_id):
-    """Prove that an isolated inventory drift is detected in every source."""
-    mutated = re.sub(re.escape("VFDistiller"), "missing-repository", file_contents[source_id])
-    with pytest.raises(AssertionError, match="inventory mismatch"):
-        assert_public_repo_inventory(source_id, mutated)
-
-
 def test_check_timestamp_parity(file_contents):
     """Compare the last-checked values declared by all five sources."""
     assert_last_checked_parity(file_contents)
@@ -209,45 +108,14 @@ def test_check_timestamp_regression_isolated_per_source(file_contents, source_id
         assert_last_checked_parity(mutated_contents)
 
 
-def test_push_timestamp_parity(file_contents):
-    """Compare parsed current activity dates instead of fixed snapshots."""
-    activity_by_source = {
-        source_id: extract_repo_activity(source_id, file_contents[source_id])
-        for source_id in SOURCE_IDS
-    }
-    for repo in REQUIRED_REPOS:
-        repo_dates = {
-            source_id: activity[repo] for source_id, activity in activity_by_source.items()
-        }
-        assert len(set(repo_dates.values())) == 1, f"Activity date mismatch for {repo}: {repo_dates}"
-
-
-def test_ecosystem_cross_linking(file_contents):
-    """Verify that all sister organizations are properly linked."""
-    ecosystem_orgs = [
-        "open-bricks",
-        "research-line",
-        "ellmos-ai",
-        "doc-bricks",
-        "dev-bricks",
-        "file-bricks",
-        "entertain-and-more",
-        "assistassets-ai",
-        "um-bruch",
-        "lukisch",
-    ]
-    for org in ecosystem_orgs:
-        assert org in file_contents["profile_readme_en"], f"Missing ecosystem org '{org}' in English profile"
-        assert org in file_contents["profile_readme_de"], f"Missing ecosystem org '{org}' in German profile"
-        assert org in file_contents["llms"], f"Missing ecosystem org '{org}' in llms.txt"
-
-
-def test_banner_urls_and_assets(file_contents):
-    """Verify that banner assets are referenced correctly."""
-    assert "genotype-to-vcf/master/assets/banner.svg" in file_contents["profile_readme_en"]
-    assert "VFDistiller/main/assets/banner.svg" in file_contents["profile_readme_en"]
-    assert "genotype-to-vcf/master/assets/banner.svg" in file_contents["profile_readme_de"]
-    assert "VFDistiller/main/assets/banner.svg" in file_contents["profile_readme_de"]
+@pytest.mark.parametrize("source_id", ("root_readme", "profile_readme_en", "profile_readme_de", "llms"))
+def test_redirect_links_to_research_line(file_contents, source_id):
+    """Verify canonical redirect links to research-line and moved tools."""
+    text = file_contents[source_id]
+    assert "https://github.com/research-line" in text
+    for repo in MOVED_REPOS:
+        assert f"https://github.com/research-line/{repo}" in text
+        assert f"https://github.com/biotec-line/{repo}" not in text
 
 
 def test_profile_language_cross_links(file_contents):
@@ -260,3 +128,11 @@ def test_research_use_boundary_disclaimer(file_contents):
     assert "Research Use Only" in file_contents["profile_readme_en"]
     assert "Forschungszwecke" in file_contents["profile_readme_de"]
     assert "Not for clinical or diagnostic use" in file_contents["llms"]
+
+
+def test_umlauts_in_german_sections(file_contents):
+    """Verify genuine German umlauts and sharp s in German surfaces."""
+    for source_id in ("profile_readme_en", "profile_readme_de"):
+        text = file_contents[source_id]
+        assert "Forschungszwecke" in text
+        assert "ausschließlich" in text

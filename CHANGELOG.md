@@ -2,6 +2,15 @@
 
 All notable changes to the `biotec-line` organization profile and shared community files will be documented in this file.
 
+## [1.1.0] - 2026-12-07
+
+<!-- last-checked: 2026-12-07 -->
+
+### Redirect Shell Migration to `research-line`
+- **Moved to `research-line`:** Transferred `genotype-to-vcf` (`https://github.com/research-line/genotype-to-vcf`) and `VFDistiller` (`https://github.com/research-line/VFDistiller`) to [`research-line`](https://github.com/research-line).
+- **Redirect Profile:** Converted `profile/README.md` (EN + DE), `profile/README_de.md`, `README.md`, and `llms.txt` into a concise redirect shell reflecting `0` active domain repositories remaining in `biotec-line`.
+- **Parity Tests:** Updated `tests/test_profile_parity.py` to enforce the redirect-shell contract and guard against stale `biotec-line/genotype-to-vcf` or `biotec-line/VFDistiller` links.
+
 ## [Unreleased] - 2026-10-31
 
 ### Maintenance, Discoverability, Design & Index Sync
